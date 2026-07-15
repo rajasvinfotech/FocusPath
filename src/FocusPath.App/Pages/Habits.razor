@@ -1,0 +1,5 @@
+@page "/habits"
+@inject AppRepository Repo
+@inject IClock Clock
+<h1>Habits</h1><div class="card form"><label>Habit title<InputText @bind-Value="title"/></label><label>Minimum version<InputText @bind-Value="minimum"/></label><button class="primary" @onclick="Add">Add habit</button></div>@foreach(var h in Repo.Habits.Where(x=>x.IsActive)){<article class="card task"><div><strong>@h.Title</strong><small>Minimum: @h.MinimumVersion</small></div><button @onclick="()=>Log(h,HabitCompletionType.Full)">Full</button><button @onclick="()=>Log(h,HabitCompletionType.Minimum)">Minimum</button></article>}
+@code{string title="",minimum="";async Task Add(){if(string.IsNullOrWhiteSpace(title))return;Repo.Habits.Add(new(){Title=title,NormalVersion=title,MinimumVersion=minimum});title=minimum="";await Repo.SaveHabitsAsync();}async Task Log(Habit h,HabitCompletionType type){Repo.HabitLogs.RemoveAll(x=>x.HabitId==h.Id&&x.Date==Clock.Today);Repo.HabitLogs.Add(new(){HabitId=h.Id,Date=Clock.Today,CompletionType=type});await Repo.SaveHabitLogsAsync();}}

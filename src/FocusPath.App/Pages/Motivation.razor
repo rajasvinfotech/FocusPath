@@ -1,0 +1,4 @@
+@page "/motivation"
+@inject AppRepository Repo
+<h1>Reasons and identity</h1><p class="lead">Motivation uses your own reasons, not a remote quote feed.</p><div class="card form"><label>Personal reason<InputText @bind-Value="reason"/></label><button class="primary" @onclick="AddReason">Add reason</button><label>Identity statement<InputText @bind-Value="identity"/></label><button @onclick="AddIdentity">Add identity</button></div>@foreach(var r in Repo.Reasons){<div class="card">@r.Title</div>}@foreach(var i in Repo.Identities){<div class="card">@i.Text</div>}
+@code{string reason="",identity="";async Task AddReason(){if(!string.IsNullOrWhiteSpace(reason)){Repo.Reasons.Add(new(){Title=reason});reason="";await Repo.SaveReasonsAsync();}}async Task AddIdentity(){if(!string.IsNullOrWhiteSpace(identity)){Repo.Identities.Add(new(){Text=identity});identity="";await Repo.SaveIdentitiesAsync();}}}

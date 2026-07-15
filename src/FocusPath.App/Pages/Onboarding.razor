@@ -1,0 +1,5 @@
+@page "/onboarding"
+@inject AppRepository Repo
+@inject NavigationManager Nav
+<h1>Set your direction</h1><EditForm Model="profile" OnValidSubmit="Save"><DataAnnotationsValidator/><div class="card form"><label>Name<InputText @bind-Value="profile.Name"/></label><label>Why are you using FocusPath?<InputTextArea @bind-Value="profile.MainReason"/></label><label>What would make the next 90 days successful?<InputTextArea @bind-Value="profile.NinetyDayStatement"/></label><button class="primary">Save and continue</button></div></EditForm>
+@code{UserProfile profile=new();protected override void OnInitialized(){profile=Repo.Profile??new();}async Task Save(){profile.OnboardingComplete=true;Repo.Profile=profile;Repo.Settings.OnboardingComplete=true;await Repo.SaveProfileAsync();await Repo.SaveSettingsAsync();Nav.NavigateTo("/direction");}}

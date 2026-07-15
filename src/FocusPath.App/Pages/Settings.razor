@@ -1,0 +1,6 @@
+@page "/settings"
+@inject AppRepository Repo
+@inject ILocalNotificationService Notifications
+@inject BackupService Backup
+<h1>Settings</h1><div class="card form"><label>Theme<InputSelect @bind-Value="Repo.Settings.Theme">@foreach(var t in Enum.GetValues<ThemeMode>()){<option value="@t">@t</option>}</InputSelect></label><button @onclick="Save">Save settings</button><button @onclick="Permission">Request notification permission</button><button class="primary" @onclick="Export">Create full backup</button></div><p>@message</p><p>Your data is stored on this device. Uninstalling the app may remove it. Create regular backups.</p>
+@code{string message="";async Task Save(){await Repo.SaveSettingsAsync();message="Settings saved.";}async Task Permission(){message=await Notifications.RequestPermissionAsync()?"Notification permission granted.":"Permission is disabled. Reminders may not appear.";}async Task Export(){message="Backup created: "+await Backup.ExportAsync();}}

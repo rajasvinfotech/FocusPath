@@ -1,0 +1,4 @@
+@page "/direction"
+@inject AppRepository Repo
+<h1>Personal direction</h1><p class="lead">Choose up to three areas that deserve attention for the next 90 days.</p><div class="grid">@foreach(var a in Repo.LifeAreas){<button class="card choice @(a.IsCurrentFocus?"selected":"")" @onclick="()=>Toggle(a)"><strong>@a.Name</strong><span>@a.CurrentScore → @a.DesiredScore</span></button>}</div><p>@message</p>
+@code{string message="";async Task Toggle(LifeArea a){if(!a.IsCurrentFocus&&Repo.LifeAreas.Count(x=>x.IsCurrentFocus)>=3){message="Only three current focus areas are allowed.";return;}a.IsCurrentFocus=!a.IsCurrentFocus;await Repo.SaveLifeAreasAsync();message="Saved locally.";}}

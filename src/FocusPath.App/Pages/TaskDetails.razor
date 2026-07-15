@@ -1,0 +1,5 @@
+@page "/tasks/{Id:guid}"
+@inject AppRepository Repo
+@inject NavigationManager Nav
+<h1>@task?.Title</h1>@if(task is not null){<div class="card form"><label>Title<InputText @bind-Value="task.Title"/></label><label>Completion definition<InputTextArea @bind-Value="task.CompletionDefinition"/></label><label>Normal version<InputText @bind-Value="task.NormalVersionTitle"/></label><label>Minimum version<InputText @bind-Value="task.MinimumVersionTitle"/></label><label>Minutes<InputNumber @bind-Value="task.EstimatedMinutes"/></label><button class="primary" @onclick="Save">Save</button><a class="button" href="/commitment/setup/@task.Id">Must Do Today</a></div>}
+@code{[Parameter]public Guid Id{get;set;}ActionTask? task;protected override void OnParametersSet()=>task=Repo.Tasks.FirstOrDefault(x=>x.Id==Id);async Task Save(){if(task is not null){task.UpdatedAt=DateTimeOffset.UtcNow;await Repo.SaveTasksAsync();}}}

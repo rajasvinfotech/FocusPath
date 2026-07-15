@@ -1,0 +1,9 @@
+@inherits LayoutComponentBase
+@inject AppInitializationService Initialization
+@inject AppState State
+<div class="app-shell">
+ <aside class="sidebar"><div class="brand">FocusPath</div><NavMenu /></aside>
+ <main class="content"><ErrorBoundary><ChildContent>@Body</ChildContent><ErrorContent><div class="card error"><h1>Something went wrong</h1><p>Your data was not intentionally changed. Restart or open Recovery.</p><a href="/recovery">Open recovery</a></div></ErrorContent></ErrorBoundary></main>
+ <nav class="bottom-nav"><a href="/today">Today</a><a href="/goals">Goals</a><a href="/focus">Focus</a><a href="/review/weekly">Review</a><a href="/more">More</a></nav>
+</div>
+@code{protected override async Task OnInitializedAsync(){if(!State.IsInitialized)await Initialization.InitializeAsync();}}

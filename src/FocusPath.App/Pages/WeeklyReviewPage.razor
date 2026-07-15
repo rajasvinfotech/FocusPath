@@ -1,0 +1,4 @@
+@page "/review/weekly"
+@inject AppRepository Repo
+<h1>Weekly review</h1><div class="card form"><label>Three biggest wins<InputTextArea @bind-Value="r.Wins"/></label><label>Misses and lessons<InputTextArea @bind-Value="r.MissesAndLessons"/></label><label>Next week’s primary outcome<InputText @bind-Value="r.PrimaryOutcomeNextWeek"/></label><label>Minimum acceptable progress<InputText @bind-Value="r.MinimumProgressNextWeek"/></label><label>First action<InputText @bind-Value="r.FirstAction"/></label><button class="primary" @onclick="Save">Save weekly review</button></div>
+@code{WeeklyReview r=new(){WeekStarting=DateOnly.FromDateTime(DateTime.Today.AddDays(-(int)DateTime.Today.DayOfWeek))};async Task Save(){Repo.WeeklyReviews.RemoveAll(x=>x.WeekStarting==r.WeekStarting);Repo.WeeklyReviews.Add(r);await Repo.SaveWeeklyReviewsAsync();}}

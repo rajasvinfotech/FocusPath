@@ -1,0 +1,5 @@
+@page "/minimum-day"
+@inject AppRepository Repo
+@inject IClock Clock
+<h1>Minimum Day</h1><p class="lead">Today does not need to be impressive. Complete the smallest useful actions and protect your direction.</p><button class="primary" @onclick="Activate">Activate Minimum Day</button><p>@message</p>
+@code{string message="";async Task Activate(){var p=Repo.DailyPlans.FirstOrDefault(x=>x.Date==Clock.Today)??new(){Date=Clock.Today};p.DayType=DayType.MinimumDay;foreach(var t in Repo.Tasks.Where(x=>p.TopTaskIds.Contains(x.Id))){t.EstimatedMinutes=Math.Max(5,t.MinimumVersionMinutes);}Repo.DailyPlans.RemoveAll(x=>x.Date==Clock.Today);Repo.DailyPlans.Add(p);await Repo.SaveDailyPlansAsync();await Repo.SaveTasksAsync();message="Minimum versions are now shown for today.";}}

@@ -1,0 +1,5 @@
+@page "/"
+@inject AppRepository Repo
+@inject NavigationManager Nav
+<div class="card"><h1>FocusPath</h1><p>Turn goals into daily action.</p><button class="primary" @onclick="Go">Continue</button></div>
+@code{void Go()=>Nav.NavigateTo(Repo.Settings.OnboardingComplete?"/today":"/onboarding");}

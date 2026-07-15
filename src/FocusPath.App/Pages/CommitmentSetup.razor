@@ -1,0 +1,129 @@
+@page "/commitment/setup/{TaskId:guid}"
+@inject AppRepository Repo
+@inject CommitmentService Service
+@inject NavigationManager Nav
+
+<h1>Commitment Mode</h1>
+@if (task is null)
+{
+    <div class="card error">Task not found.</div>
+}
+else
+{
+    <div class="card commitment">
+        <p>You are making a commitment to your future self.</p>
+        <h2>@task.Title</h2>
+        <p><strong>Minimum acceptable action:</strong> @task.MinimumVersionTitle</p>
+
+        <label>
+            Why this matters
+            <InputTextArea @bind-Value="commitment.PersonalWhy" />
+        </label>
+        <label>
+            Commitment reason
+            <InputText @bind-Value="commitment.Reason" />
+        </label>
+        <label>
+            Date
+            <InputDate @bind-Value="startDate" />
+        </label>
+        <label>
+            Start
+            <input type="time" value="@startTimeText" @onchange="OnStartTimeChanged" />
+        </label>
+        <label>
+            Deadline
+            <input type="time" value="@deadlineTimeText" @onchange="OnDeadlineTimeChanged" />
+        </label>
+        <label class="checkbox-row">
+            <input type="checkbox" @bind="confirmed" />
+            I understand completion and selected a realistic minimum. Genuine emergencies are valid reasons to stop.
+        </label>
+        <button class="primary" disabled="@(!confirmed)" @onclick="CommitAsync">I Commit</button>
+    </div>
+}
+<p>@message</p>
+
+@code {
+    [Parameter] public Guid TaskId { get; set; }
+
+    private ActionTask? task;
+    private Commitment commitment = new();
+    private DateTime startDate = DateTime.Today;
+    private TimeOnly startTime = new(18, 0);
+    private TimeOnly deadlineTime = new(20, 30);
+    private string message = string.Empty;
+    private bool confirmed;
+
+    private string startTimeText => startTime.ToString("HH:mm");
+    private string deadlineTimeText => deadlineTime.ToString("HH:mm");
+
+    protected override void OnParametersSet()
+    {
+        task = Repo.Tasks.FirstOrDefault(x => x.Id == TaskId);
+        if (task is null)
+        {
+            return;
+        }
+
+        commitment = new Commitment
+        {
+            TaskId = task.Id,
+            Date = DateOnly.FromDateTime(startDate),
+            NormalCompletionDefinition = string.IsNullOrWhiteSpace(task.CompletionDefinition)
+                ? task.NormalVersionTitle
+                : task.CompletionDefinition,
+            MinimumCompletionDefinition = task.MinimumVersionTitle,
+            Reason = "Progress my active goal",
+            PersonalWhy = string.Empty,
+            ScheduledStartTime = ToLocalOffset(startDate, startTime),
+            FinalDeadline = ToLocalOffset(startDate, deadlineTime)
+        };
+    }
+
+    private void OnStartTimeChanged(ChangeEventArgs args)
+    {
+        if (TimeOnly.TryParse(args.Value?.ToString(), out var parsed))
+        {
+            startTime = parsed;
+        }
+    }
+
+    private void OnDeadlineTimeChanged(ChangeEventArgs args)
+    {
+        if (TimeOnly.TryParse(args.Value?.ToString(), out var parsed))
+        {
+            deadlineTime = parsed;
+        }
+    }
+
+    private async System.Threading.Tasks.Task CommitAsync()
+    {
+        if (task is null)
+        {
+            message = "Task not found.";
+            return;
+        }
+
+        commitment.Date = DateOnly.FromDateTime(startDate);
+        commitment.ScheduledStartTime = ToLocalOffset(startDate, startTime);
+        commitment.FinalDeadline = ToLocalOffset(startDate, deadlineTime);
+
+        var result = await Service.ActivateAsync(commitment);
+        if (!result.IsValid)
+        {
+            message = string.Join(" ", result.Issues.Select(x => x.Message));
+            return;
+        }
+
+        task.IsNonNegotiable = true;
+        await Repo.SaveTasksAsync();
+        Nav.NavigateTo("/commitment/today");
+    }
+
+    private static DateTimeOffset ToLocalOffset(DateTime date, TimeOnly time)
+    {
+        var localDateTime = date.Date.Add(time.ToTimeSpan());
+        return new DateTimeOffset(localDateTime, TimeZoneInfo.Local.GetUtcOffset(localDateTime));
+    }
+}

@@ -1,0 +1,5 @@
+@page "/review/daily"
+@inject AppRepository Repo
+@inject IClock Clock
+<h1>Daily reflection</h1><div class="card form"><label>One win<InputTextArea @bind-Value="r.WhatWentWell"/></label><label>One blocker<InputTextArea @bind-Value="r.MainBlocker"/></label><label>One next improvement<InputTextArea @bind-Value="r.WhatToImproveTomorrow"/></label><button class="primary" @onclick="Save">Save reflection</button></div>
+@code{DailyReflection r=new();protected override void OnInitialized(){r=Repo.Reflections.FirstOrDefault(x=>x.Date==Clock.Today)??new(){Date=Clock.Today};}async Task Save(){Repo.Reflections.RemoveAll(x=>x.Date==r.Date);Repo.Reflections.Add(r);await Repo.SaveReflectionsAsync();}}

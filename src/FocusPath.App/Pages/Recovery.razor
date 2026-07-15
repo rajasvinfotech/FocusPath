@@ -1,0 +1,5 @@
+@page "/recovery"
+@inject AppRepository Repo
+@inject BackupService Backup
+<h1>Local error recovery</h1><div class="card"><p>Corrupt files are quarantined in the local recovery directory. Creating a backup before reset or bulk changes is recommended.</p><button class="primary" @onclick="Create">Create recovery backup</button><p>@message</p></div>
+@code{string message="";async Task Create()=>message="Created: "+await Backup.ExportAsync();}

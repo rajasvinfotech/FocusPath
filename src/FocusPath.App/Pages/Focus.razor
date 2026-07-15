@@ -1,0 +1,8 @@
+@page "/focus"
+@inject AppRepository Repo
+@inject FocusTimerService Timer
+@inject AppState State
+@inject IClock Clock
+@implements IDisposable
+<h1>Focus timer</h1><div class="card timer"><label>Task<select @bind="taskId"><option value="">Unlinked session</option>@foreach(var t in Repo.Tasks.Where(x=>x.Status is not(ActionTaskStatus.CompletedNormal or ActionTaskStatus.CompletedMinimum or ActionTaskStatus.Cancelled))){<option value="@t.Id">@t.Title</option>}</select></label><div class="timer-value">@display</div><div class="actions">@foreach(var p in new[]{5,15,25,45,60,90}){<button @onclick="()=>minutes=p">@p</button>}@if(session is null){<button class="primary" @onclick="Start">Start @minutes min</button>}else{<button class="primary" @onclick="Complete">Complete session</button>}</div></div>
+@code{Guid? taskId;int minutes=25;FocusSession? session;string display="00:00";System.Threading.Timer? ticker;protected override void OnInitialized(){session=State.ActiveSession;Tick();ticker=new(_=>InvokeAsync(Tick),null,1000,1000);}void Start(){session=Timer.Start(taskId,minutes,false);Tick();}void Tick(){if(session is null){display=$"{minutes:00}:00";StateHasChanged();return;}var remaining=TimeSpan.FromMinutes(session.PlannedMinutes)-Timer.Elapsed(session);if(remaining<TimeSpan.Zero)remaining=TimeSpan.Zero;display=$"{(int)remaining.TotalMinutes:00}:{remaining.Seconds:00}";StateHasChanged();}async Task Complete(){if(session is not null){await Timer.CompleteAsync(session);session=null;Tick();}}public void Dispose()=>ticker?.Dispose();}

@@ -1,0 +1,7 @@
+@page "/commitment/today"
+@inject AppRepository Repo
+@inject IClock Clock
+@inject CommitmentService Service
+@inject NavigationManager Nav
+<h1>Today’s commitment</h1>@if(c is null){<div class="card empty">No active commitment.</div>}else{<section class="card commitment"><span class="eyebrow">@c.Status</span><h2>@task?.Title</h2><p>@c.PersonalWhy</p><p><strong>Minimum:</strong> @c.MinimumCompletionDefinition</p><p><strong>Deadline:</strong> @c.FinalDeadline.ToString("t")</p><div class="actions"><a class="button primary" href="/focus?task=@c.TaskId&minimum=true">Start minimum</a><a class="button" href="/focus?task=@c.TaskId">Start normal</a><button @onclick="()=>Complete(false)">Complete normal</button><button @onclick="()=>Complete(true)">Complete minimum</button></div></section>}
+@code{Commitment? c;ActionTask? task;protected override void OnInitialized(){c=Repo.Commitments.FirstOrDefault(x=>x.Date==Clock.Today&&x.Status is CommitmentStatus.Active or CommitmentStatus.InProgress);task=c is null?null:Repo.Tasks.FirstOrDefault(x=>x.Id==c.TaskId);}async Task Complete(bool min){if(c is null)return;await Service.CompleteAsync(c,min);if(task is not null){task.Status=min?ActionTaskStatus.CompletedMinimum:ActionTaskStatus.CompletedNormal;task.CompletedAt=Clock.Now;await Repo.SaveTasksAsync();}Nav.NavigateTo("/today");}}

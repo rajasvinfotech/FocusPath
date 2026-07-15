@@ -1,0 +1,3 @@
+@page "/goals"
+@inject AppRepository Repo
+<h1>Goals</h1><a class="button primary" href="/goals/new">Create goal</a><div class="grid">@foreach(var g in Repo.Goals.OrderByDescending(x=>x.Status==GoalStatus.Active)){<article class="card"><span class="eyebrow">@g.Status</span><h2>@g.Title</h2><progress max="100" value="@g.ProgressPercentage"></progress><p>@g.ProgressPercentage%</p><a href="/goals/@g.Id">Open goal</a></article>}</div>

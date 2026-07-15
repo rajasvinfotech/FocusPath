@@ -1,0 +1,3 @@
+@page "/history"
+@inject AppRepository Repo
+<h1>Calendar history</h1>@foreach(var d in Repo.DailyPlans.OrderByDescending(x=>x.Date).Take(60)){<article class="card task"><div><strong>@d.Date.ToString("D")</strong><small>@d.DayType · @d.TopTaskIds.Count planned</small></div></article>}
